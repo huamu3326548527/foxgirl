@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>狐娘吧-贴吧</title>
+<meta name="description" content="狐娘吧——狐系兽娘同好聚集地">
+<link rel="stylesheet" href="assets/css/tieba.css">
+<link rel="stylesheet" href="assets/css/horror.css">
+<link rel="stylesheet" href="assets/css/mobile.css">
+</head>
+<body class="act-calm" data-phase="calm">
+
+<div id="vignette" aria-hidden="true"></div>
+<div id="glitch-layer" aria-hidden="true"></div>
+
+<!-- ================= 顶栏 ================= -->
+<header class="tb-top">
+  <div class="tb-top-inner">
+    <a class="tb-brand" href="#" id="logo">
+      <span class="tb-brand-mark">贴</span>
+      <span class="tb-brand-text">贴吧</span>
+    </a>
+
+    <form class="tb-search" id="search-form" autocomplete="off">
+      <span class="tb-search-scope">
+        <span class="avatar xs avatar-photo"><img src="assets/img/forum-avatar.png" alt=""></span>
+        狐娘吧 <i>▾</i>
+      </span>
+      <input id="search-input" type="search" placeholder="搜索吧内贴子或评论" aria-label="搜索">
+    </form>
+
+    <div class="tb-top-right">
+      <button class="tb-publish" id="btn-publish" type="button">＋ 发贴</button>
+      <button class="tb-icon" type="button" title="分享">↗</button>
+      <button class="tb-icon" type="button" title="下载">⤓</button>
+      <button class="tb-icon" type="button" title="游戏">▣</button>
+      <button class="tb-icon tb-bell" id="bell" type="button" title="消息">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.2 16.2V11a5.8 5.8 0 1 1 11.6 0v5.2l1.8 2H4.4z"/>
+          <path d="M10 20.2a2 2 0 0 0 4 0"/>
+        </svg>
+        <span class="bell-dot" id="bell-dot" hidden></span>
+      </button>
+      <button class="tb-icon" id="sound-toggle" type="button" title="环境音">♪</button>
+      <span class="tb-me" title="路过的小狐狸"><span class="avatar xs" style="--h:28">我</span></span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 手机端顶栏（≤860px 显示） ================= -->
+<div class="m-head" id="m-head">
+  <div class="m-cover">
+    <img src="assets/img/forum-cover.jpg" alt="">
+    <div class="m-cover-bar">
+      <span class="m-ico">‹</span>
+      <span class="spacer"></span>
+      <span class="m-ico">⌕</span>
+      <span class="m-slot" id="m-pub-slot"></span>
+      <span class="m-slot" id="m-bell-slot"></span>
+    </div>
+    <div class="m-id">
+      <span class="m-avatar"><img src="assets/img/forum-avatar.png" alt=""></span>
+      <div class="m-id-main">
+        <div class="m-name">狐娘吧 <b>›</b></div>
+        <div class="m-lv">LV2 一尾叩道　8/15 ›</div>
+      </div>
+      <span class="m-id-actions" id="m-follow-slot"></span>
+    </div>
+  </div>
+
+  <div class="m-sub">
+    <span class="m-pixiv">Pixiv</span>
+    <button class="m-sign" id="m-sign" type="button">已签1天</button>
+  </div>
+
+  <div class="m-channel">
+    <div class="m-channel-head">聊天频道 <i></i> 吧友在线7 <span>去聊天 ›</span></div>
+    <div class="m-channel-row">
+      <span class="m-channel-ico">💬</span>
+      <div class="m-channel-main">
+        <b>狐娘吧——进来就就是狐的人！</b>
+        <small>狐狸木华，参上！：[图片]</small>
+      </div>
+      <time>21小时前</time>
+    </div>
+  </div>
+
+  <div class="m-more">更多版块</div>
+</div>
+
+<!-- ================= 主体：左侧导航 / 中间 / 右侧 ================= -->
+<div class="tb-shell">
+
+  <!-- ---------- 左：全站导航 ---------- -->
+  <aside class="tb-nav">
+    <nav class="nav-basic">
+      <a class="nav-item is-active" href="#">
+        <span class="nav-ico">⌂</span>首页
+      </a>
+      <a class="nav-item" href="#">
+        <span class="nav-ico">☺</span>我的
+      </a>
+    </nav>
+
+    <div class="nav-group">
+      <div class="nav-group-title">我常逛的吧</div>
+      <a class="nav-forum" href="#"><span class="avatar xs avatar-user"><img src="assets/img/forums/sun.png" alt=""></span>孙笑川吧</a>
+      <a class="nav-forum" href="#"><span class="avatar xs avatar-user"><img src="assets/img/forums/kanya.png" alt=""></span>抗压背锅吧</a>
+      <a class="nav-forum" href="#"><span class="avatar xs avatar-user"><img src="assets/img/forums/diaotu.png" alt=""></span>吊图吧</a>
+      <a class="nav-forum" href="#"><span class="avatar xs avatar-user"><img src="assets/img/forums/meme.png" alt=""></span>meme图吧</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">我关注的吧</div>
+      <a class="nav-forum" href="#"><span class="avatar xs avatar-photo"><img src="assets/img/forum-avatar.png" alt=""></span>狐娘吧</a>
+    </div>
+  </aside>
+
+  <!-- ---------- 中：吧头 + 列表 ---------- -->
+  <main class="tb-main">
+
+    <section class="forum-banner">
+      <div class="forum-id">
+        <span class="forum-avatar" aria-hidden="true"><img src="assets/img/forum-avatar.png" alt=""></span>
+
+        <div class="forum-id-main">
+          <h1 class="forum-name">狐娘吧</h1>
+          <div class="forum-counts">
+            关注 <b id="stat-follow">468</b>　帖子 <b id="stat-posts">1656</b>
+            <span class="stay-line" id="stay-line" hidden>你在本吧停留 <b id="stay-time">00:00</b></span>
+          </div>
+        </div>
+
+        <div class="forum-actions">
+          <button class="pill pill-ghost" id="btn-checkin" type="button">连签1天</button>
+          <button class="pill pill-primary js-publish" type="button">＋ 发贴</button>
+        </div>
+      </div>
+    </section>
+
+    <nav class="forum-tabs" aria-label="吧内分类">
+      <a class="tab is-active" href="#" data-tab="0">精华</a>
+      <a class="tab" href="#" data-tab="1">最新</a>
+      <a class="tab" href="#" data-tab="2">纸片人</a>
+      <a class="tab" href="#" data-tab="3">民间故事</a>
+      <a class="tab" href="#" data-tab="4">OC区</a>
+    </nav>
+
+    <div class="sort-bar">
+      <span>看贴排序</span>
+      <span class="sort-actions"><a href="#">回复</a><a href="#">发布</a></span>
+    </div>
+
+    <section class="thread-list" id="thread-list" aria-label="帖子列表"></section>
+    <p class="list-foot" id="list-foot">— 已经到底了 —</p>
+  </main>
+
+  <!-- ---------- 右：吧信息 / 我在本吧 / 吧务 / 吧规 ---------- -->
+  <aside class="side">
+
+    <section class="card side-card forum-card">
+      <div class="fc-cover"></div>
+      <div class="fc-head">
+        <span class="avatar md avatar-photo"><img src="assets/img/forum-avatar.png" alt=""></span>
+        <div class="fc-id">
+          <div class="fc-name">狐娘吧 <a class="fc-more" href="#">更多</a></div>
+          <div class="fc-counts">关注 <b id="fc-follow">468</b>　帖子 <b id="fc-posts">1656</b></div>
+        </div>
+      </div>
+
+      <div class="fc-actions">
+        <button class="btn btn-blue btn-sm" id="btn-follow" type="button">已关注</button>
+      </div>
+
+      <div class="fc-links"><a href="#">Pixiv</a></div>
+      <div class="fc-since">建吧日期：2012.12.25</div>
+      <p class="fc-intro" id="forum-intro">
+        狐娘吧——狐系兽娘同好聚集地。本吧聚焦「狐娘」及相关文化：狐狸拟人化／娘化诞生的兽娘、
+        带有狐耳狐尾等狐狸特征的角色，以及相关 ACGN 作品、同人创作与设定讨论。
+      </p>
+    </section>
+
+    <section class="card side-card">
+      <h2 class="side-title">我在本吧</h2>
+      <div class="me-row">
+        <span class="avatar sm" style="--h:344">路</span>
+        <div class="me-main">
+          <div class="me-name">路过的小狐狸<span class="tag">一尾叩道</span></div>
+          <div class="exp-bar"><i style="width:53%"></i></div>
+          <div class="exp-meta"><span>经验 8/15</span><span>排名：1656 <a href="#">查看榜单</a></span></div>
+        </div>
+      </div>
+      <p class="side-note dim" id="side-checkin">连签 1 天</p>
+    </section>
+
+    <section class="card side-card">
+      <h2 class="side-title">吧务团队</h2>
+      <div class="mod-row">
+        <span class="avatar sm avatar-photo"><img src="assets/img/owner.png" alt="狐狸木华"></span>
+        <div class="mod-main">
+          <div class="mod-name">狐狸木华，参上！<span class="badge-lz">楼主</span><span class="tag">灵狐有司</span></div>
+          <div class="mod-role">吧主</div>
+        </div>
+      </div>
+      <div class="mod-row">
+        <span class="avatar sm" style="--h:214">申</span>
+        <div class="mod-main">
+          <div class="mod-name">申请成为小吧主</div>
+          <div class="mod-role">还剩10个名额</div>
+        </div>
+        <button class="mini-btn" id="btn-apply" type="button">申请</button>
+      </div>
+    </section>
+
+    <section class="card side-card">
+      <h2 class="side-title">吧规 <span class="rule-ver">2023.10.05 更新</span></h2>
+      <p class="rule-intro">
+        前言：狐娘本身是对狐狸的拟人化/娘化而诞生的兽娘 或者带有狐狸特性的角色 包括但不限于：
+        二次元娘化角色（例如常见的异世界番剧）、历史传说（例如妲己、九尾狐等）。
+      </p>
+      <button class="btn btn-ghost btn-block" id="btn-rules" type="button">查看完整吧规</button>
+    </section>
+
+  </aside>
+</div>
+
+<footer class="tb-footer">
+  <p>贴吧版权声明：©2026　使用贴吧前必读｜贴吧协议｜隐私政策｜投诉反馈</p>
+  <p class="dim">信息网络传播视听节目许可证编号 0110516　举报电话：400-921-5119</p>
+</footer>
+
+<!-- ================= 零壹：立绘 + 对话框 ================= -->
+<div class="zero-stage" id="zero-stage" aria-hidden="true">
+  <img class="zero-sprite" id="zero-sprite" src="assets/img/zero-cut.webp" alt="">
+</div>
+
+<section class="zero-dialog" id="zero-dialog" hidden aria-live="polite">
+  <div class="zd-head">
+    <span class="zd-name">零壹</span>
+    <span class="zd-sub">狐娘吧 · AI</span>
+  </div>
+  <p class="zd-text" id="zd-text"></p>
+  <div class="zd-choices" id="zd-choices"></div>
+  <span class="zd-next" id="zd-next" aria-hidden="true">▼</span>
+</section>
+
+<!-- ================= 浮层挂载点 ================= -->
+<div id="post-root"></div>
+<div id="invite-root"></div>
+<div id="ending-root"></div>
+<div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/effects.js"></script>
+<script src="assets/js/director.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

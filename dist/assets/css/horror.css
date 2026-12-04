@@ -1,0 +1,869 @@
+/* =========================================================
+   horror.css · 微恐层
+   —— 只加"不对劲"，不破坏贴吧的可信度。
+   —— 所有异常都通过 body 的 phase 类切换，方便随时回滚。
+   ========================================================= */
+
+/* ---------------- 全局氛围层 ---------------- */
+#vignette{
+  position:fixed;inset:0;z-index:60;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 2.8s ease;
+  background:
+    radial-gradient(120% 85% at 50% 40%,
+      rgba(0,0,0,0) 38%,
+      rgba(34,6,14,.30) 76%,
+      rgba(10,0,4,.62) 100%);
+}
+body.act-lure   #vignette{opacity:.30}
+body.act-final  #vignette{opacity:.58}
+body.act-bad    #vignette{opacity:1}
+
+#glitch-layer{
+  position:fixed;inset:0;z-index:70;
+  pointer-events:none;opacity:0;
+  transition:opacity .1s linear;
+  background:
+    repeating-linear-gradient(0deg,
+      rgba(0,0,0,.05) 0 1px,
+      rgba(0,0,0,0) 1px 3px),
+    linear-gradient(100deg,
+      rgba(220,0,60,.055) 0%,
+      rgba(0,0,0,0) 42%,
+      rgba(0,190,220,.05) 100%);
+}
+#glitch-layer.on{opacity:1}
+
+body.act-unsettled .topbar{border-bottom-color:#e7dde0}
+body.act-unsettled .search input{background:#f4f1f2}
+
+/* ---------------- 列表里"多出来的"帖子 ---------------- */
+.thread.is-new{animation:threadIn .7s cubic-bezier(.2,.9,.3,1) both}
+@keyframes threadIn{
+  from{opacity:0;transform:translateY(-10px);filter:blur(3px)}
+  to{opacity:1;transform:none;filter:none}
+}
+
+.thread.is-odd .thread-title{color:#8c4a55}
+.thread.is-odd .avatar{
+  background:radial-gradient(circle at 35% 30%, #c9c3c8, #8f868d 72%);
+  color:#f4f0f2;
+}
+.thread.is-odd .thread-excerpt{color:#b09aa0}
+.thread.is-odd:hover{background:#fdf9fa}
+
+/* 列表文字轻微抖动（"她"的帖子）*/
+.corrupt{animation:jitter 4.6s steps(1) infinite}
+@keyframes jitter{
+  0%,88%,100%{transform:none;text-shadow:none}
+  90%{transform:translateX(-1px);text-shadow:1px 0 rgba(196,60,90,.55),-1px 0 rgba(0,180,200,.45)}
+  92%{transform:translateX(1.5px);text-shadow:-1px 0 rgba(196,60,90,.55),1px 0 rgba(0,180,200,.45)}
+  94%{transform:none;text-shadow:none}
+}
+
+/* ---------------- 邀请弹层 ---------------- */
+.invite{
+  width:min(440px,94vw);
+  background:#fff;
+  border-radius:16px;
+  overflow:hidden;
+  box-shadow:0 30px 90px rgba(20,8,14,.42);
+  animation:inviteIn .42s cubic-bezier(.2,.9,.25,1) both;
+}
+@keyframes inviteIn{
+  from{opacity:0;transform:translateY(16px) scale(.97)}
+  to{opacity:1;transform:none}
+}
+.invite-head{
+  display:flex;align-items:center;gap:8px;
+  padding:13px 20px;
+  border-bottom:1px solid var(--line);
+  font-size:12.5px;color:var(--sub);
+  letter-spacing:.3px;
+}
+.invite-head::before{
+  content:"";width:6px;height:6px;border-radius:50%;
+  background:#e0a0ac;box-shadow:0 0 0 3px rgba(224,160,172,.18);
+}
+.invite-body{padding:22px 22px 16px}
+.invite-row{display:flex;gap:14px;align-items:center}
+.invite-avatar{
+  width:58px;height:58px;border-radius:16px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,#ffd9b0,#e07b3a);
+  font-size:22px;color:#fff;font-weight:700;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.invite-group{font-size:16.5px;font-weight:700;letter-spacing:.2px}
+.invite-meta{margin-top:3px;font-size:12.5px;color:var(--sub)}
+.invite-note{
+  margin-top:16px;padding:12px 14px;
+  background:#f8f7f8;border-left:3px solid #e6c0c7;
+  border-radius:8px;
+  font-size:13px;line-height:1.8;color:var(--text-2);
+}
+.invite-from{
+  margin-top:12px;font-size:12.5px;color:var(--sub);
+  display:flex;align-items:center;gap:7px;
+}
+.invite-from b{color:var(--text-2);font-weight:600}
+.invite-actions{display:flex;gap:10px;padding:4px 22px 0}
+.invite-actions .btn{flex:1;height:40px;font-size:14px}
+.btn-accept{background:#e8a2ae;color:#fff}
+.btn-accept:hover{background:#dd8f9d}
+.btn-refuse{
+  background:#f6f7f9;color:#8a929e;border:1px solid var(--line-strong);
+}
+.btn-refuse:hover{background:#eef0f3;color:#6b7280}
+.invite-count{padding:14px 22px 18px;font-size:12px;color:var(--sub)}
+.invite-count b{color:#c2687a;font-variant-numeric:tabular-nums}
+.invite-bar{
+  height:3px;margin-top:8px;border-radius:2px;overflow:hidden;background:#f1f2f5;
+}
+.invite-bar i{
+  display:block;height:100%;width:100%;
+  background:linear-gradient(90deg,#e8b3bd,#c2687a);
+  transition:width 1s linear;
+}
+
+/* ---------------- 结局：全屏 ---------------- */
+.ending{
+  position:fixed;inset:0;z-index:220;
+  display:none;align-items:center;justify-content:center;
+  padding:32px;
+  background:#07070a;
+  color:#e8e4ea;
+  opacity:0;
+  transition:opacity 1.1s ease;
+}
+.ending.show{display:flex}
+.ending.is-visible{opacity:1}
+
+.ending-inner{width:min(720px,92vw);text-align:center;position:relative;z-index:2}
+
+/* 普通结局：零壹站在暗处（透明立绘） */
+#end-normal{background:#000}
+.zero-stand{
+  position:absolute;left:max(0px,calc(50% - 800px));bottom:-1vh;
+  height:min(86vh,940px);width:auto;
+  z-index:1;pointer-events:none;opacity:.98;
+  filter:drop-shadow(0 0 46px rgba(0,0,0,.55));
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
+}
+@media (max-width:1420px){.zero-stand{display:none}}
+.zero-stand.is-blank{animation:blankIn 1.1s ease both}
+@keyframes blankIn{from{opacity:.2}to{opacity:.98}}
+
+.ending-kicker{
+  font-size:11.5px;letter-spacing:.42em;text-transform:uppercase;
+  color:#6d5f66;margin-bottom:18px;
+}
+.ending-title{
+  font-size:clamp(26px,4.6vw,40px);
+  font-weight:700;letter-spacing:.12em;
+  line-height:1.4;margin-bottom:18px;
+}
+.ending-sub{
+  font-size:14px;line-height:2.1;color:#9a8f97;
+  max-width:34em;margin:0 auto;
+  white-space:pre-line;
+}
+.ending-actions{margin-top:34px;display:flex;gap:12px;justify-content:center}
+
+/* 独白打字区 */
+.monologue{
+  min-height:11em;
+  font-size:16px;line-height:2.15;
+  color:#cdc5cd;
+  text-align:left;
+  max-width:30em;margin:0 auto;
+  white-space:pre-wrap;
+}
+.monologue .caret::after{
+  content:"▍";
+  margin-left:1px;
+  color:#b4687b;
+  animation:blink 1.05s steps(1) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* 坏结局：整站变暗（贴吧的"可信度"塌掉） */
+body.act-bad{background:#0d0b0e;color:#cbc5cd}
+body.act-bad .tb-top{background:#100e12;border-bottom-color:#1e1b21}
+body.act-bad .tb-brand-mark{background:#4a1f2b;box-shadow:none}
+body.act-bad .tb-brand-text{color:#b06f7e}
+body.act-bad .tb-search{background:#151318}
+body.act-bad .tb-search input{color:#8b848c}
+body.act-bad .tb-icon,
+body.act-bad .tb-publish{color:#7c747d}
+body.act-bad .tb-publish{background:#3a2030;box-shadow:none}
+
+body.act-bad .card{
+  background:#141216;border:1px solid #211e24;box-shadow:none;
+}
+body.act-bad .thread-title,
+body.act-bad .thread-stats b,
+body.act-bad .side-title,
+body.act-bad .fc-name,
+body.act-bad .forum-counts b,
+body.act-bad .thread-meta .author,
+body.act-bad .me-name,
+body.act-bad .mod-name{color:#d8ccd3}
+body.act-bad .thread-excerpt,
+body.act-bad .thread-meta,
+body.act-bad .fc-intro,
+body.act-bad .rule-intro,
+body.act-bad .fc-counts,
+body.act-bad .fc-since,
+body.act-bad .side-note,
+body.act-bad .mod-role,
+body.act-bad .sort-bar,
+body.act-bad .exp-meta{color:#6f6870}
+body.act-bad .tab{color:#5d565e}
+body.act-bad .tb-footer{color:#463f47}
+body.act-bad .thread{border-bottom-color:#1e1b21}
+body.act-bad .forum-tabs{border-bottom-color:#1e1b21}
+body.act-bad .btn-blue{background:#5c2130;color:#e3cdd3}
+body.act-bad .btn-ghost{
+  background:#1b171c;border-color:#2c262d;color:#b6aeb6;
+}
+body.act-bad .btn-ghost:hover{background:#221d23;border-color:#3a333b;color:#e0d8e0}
+body.act-bad .mini-btn{background:#1b171c;border-color:#2c262d;color:#b6aeb6}
+body.act-bad .chip{background:#221a1f;color:#b06f7e}
+body.act-bad .list-foot{color:#463f47}
+body.act-bad .exp-bar{background:#241f26}
+body.act-bad .avatar{filter:grayscale(.55) brightness(.85)}
+body.act-bad .forum-banner{filter:grayscale(.4) brightness(.5)}
+body.act-bad .fc-cover{filter:grayscale(.4) brightness(.45)}
+body.act-bad .fc-head .avatar{box-shadow:0 0 0 3px #1b171c}
+body.act-bad .forum-banner::after{background:linear-gradient(180deg,rgba(6,5,7,.45),rgba(6,5,7,.8))}
+body.act-bad .pill-ghost{background:rgba(30,24,30,.6);border-color:#3a3038;color:#b4a8b2}
+body.act-bad .pill-primary{background:#3a2430;border-color:#4a2e3a;color:#d9c4cd}
+
+/* ---------------- 群聊（好结局） ---------------- */
+.chat{
+  width:min(600px,94vw);
+  margin:0 auto;
+  background:#121014;
+  border:1px solid #2a2329;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.6);
+  animation:inviteIn .5s cubic-bezier(.2,.9,.25,1) both;
+}
+.chat-head{
+  display:flex;align-items:center;gap:11px;
+  padding:14px 18px;
+  border-bottom:1px solid #221c21;
+}
+.chat-head .avatar{width:36px;height:36px;font-size:13px}
+.chat-name{font-size:14.5px;font-weight:600;color:#efe7ec}
+.chat-sub{font-size:11.5px;color:#7d7178;margin-top:1px}
+.chat-body{
+  padding:16px 18px 18px;
+  max-height:52vh;overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(190,120,90,.07), transparent 70%),
+    #121014;
+}
+.msg{display:flex;gap:9px;animation:msgIn .45s ease both}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg .avatar{width:28px;height:28px;font-size:11px;margin-top:2px}
+.msg-body{min-width:0}
+.msg-name{font-size:11.5px;color:#8d8189}
+.msg-text{
+  margin-top:3px;padding:7px 11px;
+  background:#1c181d;border-radius:9px;
+  font-size:13.5px;line-height:1.7;color:#e2dbe1;
+  word-break:break-word;
+}
+.msg.is-me{flex-direction:row-reverse}
+.msg.is-me .msg-body{text-align:right}
+.msg.is-me .msg-text{background:#2a2029;color:#f0e6ea}
+.msg.system{
+  justify-content:center;font-size:11.5px;color:#6e646b;
+  letter-spacing:.3px;
+}
+.msg.system span{
+  padding:3px 12px;border-radius:999px;background:#1a161a;
+}
+.msg.is-whisper .msg-text{
+  background:transparent;border:1px dashed #3a2f36;color:#b8a2ac;
+}
+.chat-foot{
+  padding:10px 18px;border-top:1px solid #221c21;
+  font-size:11.5px;color:#6e646b;
+  display:flex;justify-content:space-between;
+}
+
+/* ---------------- 动效 ---------------- */
+.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{
+  10%,90%{transform:translateX(-1px)}
+  20%,80%{transform:translateX(2px)}
+  30%,50%,70%{transform:translateX(-3px)}
+  40%,60%{transform:translateX(3px)}
+}
+
+.pulse-red{animation:pulseRed 1.4s ease-in-out infinite}
+@keyframes pulseRed{
+  0%,100%{box-shadow:0 0 0 0 rgba(194,104,122,0)}
+  50%{box-shadow:0 0 0 6px rgba(194,104,122,.14)}
+}
+
+/* ---------------- 结局细节 ---------------- */
+.monologue p{margin:0 0 .32em}
+.ending .btn-ghost{
+  background:transparent;
+  border:1px solid #3a343c;
+  color:#c9c1c9;
+}
+.ending .btn-ghost:hover{
+  background:#17141a;
+  border-color:#4c444d;
+  color:#e6dfe6;
+}
+#end-bad{
+  background:
+    radial-gradient(90% 70% at 50% 50%, rgba(7,7,10,.58) 0%, rgba(7,7,10,.88) 78%);
+  backdrop-filter:blur(1px) saturate(.92);
+}
+#end-bad .ending-title{color:#e2cdd3}
+#end-bad .ending-kicker{color:#6d5f66}
+body.act-bad .mask{background:rgba(6,6,9,.74)}
+
+/* ---------------- 私信卡片（侧边栏） ---------------- */
+.dm-card{
+  cursor:pointer;
+  animation:threadIn .55s cubic-bezier(.2,.9,.3,1) both;
+  transition:box-shadow .25s ease;
+}
+.dm-card:hover{box-shadow:0 2px 14px rgba(196,104,122,.14)}
+.dm-card.is-nudged{box-shadow:0 0 0 1px #f2d5da, 0 2px 12px rgba(196,104,122,.16)}
+
+.dm-badge{
+  display:inline-block;min-width:16px;height:16px;line-height:16px;
+  padding:0 5px;margin-left:5px;border-radius:8px;
+  background:#f0453b;color:#fff;font-size:11px;font-weight:500;
+  text-align:center;vertical-align:1px;
+  animation:badgePulse 2s ease-in-out infinite;
+}
+@keyframes badgePulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.dm-preview{display:flex;gap:10px;align-items:flex-start}
+.dm-preview-main{min-width:0;flex:1}
+.dm-name{
+  display:flex;align-items:baseline;gap:6px;
+  font-size:13px;font-weight:600;color:var(--text);
+}
+.dm-time{margin-left:auto;font-size:11px;font-weight:400;color:var(--sub)}
+.dm-text{
+  margin-top:2px;font-size:12.5px;color:var(--sub);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.dm-hint{margin-top:8px;font-size:11px;color:#c0c6cf;letter-spacing:.3px}
+
+/* ---------------- 私信面板 ---------------- */
+.dm-panel{
+  width:min(404px,94vw);
+  background:#fff;border-radius:14px;overflow:hidden;
+  box-shadow:0 26px 80px rgba(20,10,15,.34);
+  animation:inviteIn .35s cubic-bezier(.2,.9,.25,1) both;
+}
+.dm-panel-head{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-bottom:1px solid var(--line);
+}
+.dm-panel-name{font-size:14px;font-weight:600;color:var(--text)}
+.dm-panel-sub{font-size:11.5px;color:var(--sub);margin-top:1px}
+.dm-close{margin-left:auto;padding:2px 7px;font-size:19px;line-height:1;color:#c2c7cf}
+.dm-close:hover{color:#6b7280}
+
+.dm-thread{
+  display:flex;flex-direction:column;gap:8px;
+  min-height:96px;padding:14px 16px;
+  background:#fbfbfc;
+}
+.dm-msg{
+  max-width:88%;padding:8px 11px;
+  border:1px solid #eef0f3;border-radius:10px;background:#fff;
+  font-size:13px;line-height:1.65;color:var(--text-2);
+  animation:msgIn .35s ease both;
+}
+.dm-invite{border-top:1px solid var(--line);padding:14px 16px 16px}
+.dm-invite-top{display:flex;align-items:center;gap:10px}
+.dm-invite-group{font-size:14.5px;font-weight:700;color:var(--text)}
+.dm-invite-meta{font-size:12px;color:var(--sub);margin-top:1px}
+.dm-invite-note{margin-top:9px;font-size:12.5px;color:var(--sub)}
+.dm-invite-actions{display:flex;gap:8px;margin-top:12px}
+.dm-invite-actions .btn{flex:1;height:36px}
+
+/* 引诱：列表里的招募帖 */
+.thread.is-lure{
+  background:linear-gradient(90deg,#fffdfa,#fff);
+  box-shadow:inset 3px 0 0 #e8a2ae;
+}
+.thread.is-lure .thread-title{color:#7d4a55}
+
+/* ---------------- 好结局：亮色 ---------------- */
+.ending.is-light{background:#faf7f3;color:#2b2622}
+.ending.is-light .ending-kicker{color:#a89383}
+.ending.is-light .ending-title{color:#241f1b}
+.ending.is-light .ending-sub{color:#6b625a}
+.ending.is-light .btn-ghost{
+  background:#fff;border:1px solid #e8e0d6;color:#5d544b;
+}
+.ending.is-light .btn-ghost:hover{background:#fff;border-color:#d8ccbd;color:#3a332c}
+
+.chat.is-light{
+  background:#fff;border-color:#f0e9e1;
+  box-shadow:0 26px 70px rgba(90,70,50,.13);
+}
+.chat.is-light .chat-head{border-bottom-color:#f3ede6}
+.chat.is-light .chat-name{color:#2b2622}
+.chat.is-light .chat-sub{color:#a1978c}
+.chat.is-light .chat-body{background:linear-gradient(180deg,#fffdfa,#fff)}
+.chat.is-light .msg-name{color:#8f8579}
+.chat.is-light .msg-text{background:#f6f1ea;color:#3c352e}
+.chat.is-light .msg.is-me .msg-text{background:#ffe6d8;color:#4a3a30}
+.chat.is-light .msg.system{color:#a89d92}
+.chat.is-light .msg.system span{background:#f4efe8}
+.chat.is-light .chat-foot{border-top-color:#f3ede6;color:#a1978c}
+
+/* ---------------- 坏结局：质问 ---------------- */
+.bad-question{
+  max-width:24em;margin:0 auto;
+  font-size:clamp(17px,2.8vw,25px);
+  line-height:2;letter-spacing:.05em;
+  color:#e9e0e5;text-align:center;
+}
+
+/* ---------------- 坏结局：网页崩溃页 ---------------- */
+.crash{
+  position:fixed;inset:0;z-index:400;
+  display:none;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:6px;padding:40px;text-align:center;
+  background:#f7f7f8;color:#3c4043;
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+.crash.show{display:flex}
+.crash-face{
+  margin-bottom:14px;
+  font-size:60px;font-weight:300;letter-spacing:3px;color:#9aa0a6;
+}
+.crash h1{font-size:22px;font-weight:400}
+.crash p{font-size:13.5px;color:#5f6368}
+.crash-code{
+  margin-top:18px;font-size:11.5px;letter-spacing:.4px;color:#80868b;
+  font-family:Consolas,"Courier New",monospace;
+}
+.crash-btn{
+  margin-top:20px;padding:8px 20px;border-radius:4px;
+  background:#1a73e8;color:#fff;font-size:13px;
+}
+.crash-btn:hover{background:#1765cc}
+
+.crash.is-her{background:#07070a;color:#d8d1d8}
+.crash.is-her .crash-face{font-size:52px;color:#b4687b;letter-spacing:0}
+.crash-line{font-size:17px !important;line-height:1.9;color:#d6ccd4 !important;margin:3px 0 !important}
+.crash-note{margin-top:18px;font-size:12px;color:#6b6069}
+
+/* ---------------- 结局小容器 ---------------- */
+.ending-card{width:100%;text-align:center}
+.post-foot-split{display:flex;gap:10px;justify-content:flex-end}
+
+/* =========================================================
+   QQ NT 风格群聊窗口（结局用）
+   ========================================================= */
+.ending.is-qq .ending-inner{width:min(1080px,96vw)}
+
+.qq{
+  width:100%;
+  height:min(660px,76vh);
+  display:flex;flex-direction:column;
+  background:#fff;border-radius:8px;overflow:hidden;
+  box-shadow:0 30px 90px rgba(0,0,0,.45);
+  color:#1a1a1a;text-align:left;
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+}
+
+/* 标题栏 */
+.qq-titlebar{
+  flex:0 0 38px;display:flex;align-items:center;gap:8px;
+  padding:0 12px;border-bottom:1px solid #f0f0f0;background:#fff;
+}
+.qq-logo{
+  width:20px;height:20px;flex:0 0 20px;border-radius:6px;overflow:hidden;
+  background:linear-gradient(135deg,#3f8bfd,#2b6ee0);color:#fff;
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.qq-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.qq-title-name{font-size:12.5px;color:#333;white-space:nowrap}
+.qq-title-sub{
+  font-size:11px;color:#b0b0b5;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.qq-win-actions{margin-left:auto;display:flex;color:#c0c0c6;font-size:12px}
+.qq-win-actions i{
+  font-style:normal;width:30px;text-align:center;padding:4px 0;border-radius:3px;
+}
+.qq-win-actions i:hover{background:#f2f2f4;color:#666}
+
+.qq-main{flex:1;min-height:0;display:flex}
+
+/* 左侧图标栏 */
+.qq-rail{
+  flex:0 0 52px;display:flex;flex-direction:column;align-items:center;
+  gap:13px;padding:14px 0 10px;background:#fff;border-right:1px solid #f2f2f4;
+}
+.qq-rail-item{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;color:#a4aab3;
+}
+.qq-rail-item:hover{background:#f4f5f7;color:#7b828d}
+.qq-rail-item.is-active{color:#2b7cf6}
+
+/* 会话列表 */
+.qq-side{
+  flex:0 0 250px;display:flex;flex-direction:column;
+  background:#f5f5f6;border-right:1px solid #ececef;
+}
+.qq-side-search{
+  margin:10px 10px 4px;height:26px;flex:0 0 26px;border-radius:5px;
+  background:#e8e8eb;color:#a5a5ac;font-size:11.5px;
+  display:flex;align-items:center;padding:0 9px;
+}
+.qq-rows{flex:1;min-height:0;overflow-y:auto;padding:2px 0}
+.qq-row{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;position:relative;cursor:default;
+}
+.qq-row.is-active{background:#e6e6ea}
+.qq-row:hover{background:#ececef}
+.qq-ava{
+  --h:14;
+  width:34px;height:34px;flex:0 0 34px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:600;color:#fff;letter-spacing:0;
+  background:radial-gradient(circle at 32% 26%, hsl(var(--h) 78% 76%), hsl(var(--h) 60% 56%) 72%);
+}
+.qq-ava.qq-photo{background:#fff;overflow:hidden}
+.qq-ava.qq-photo img{
+  width:100%;height:100%;object-fit:cover;display:block;
+}
+.qq-row-main{min-width:0;flex:1}
+.qq-row-top{display:flex;align-items:baseline;gap:6px}
+.qq-row-name{
+  font-size:12.5px;color:#2c2c30;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.qq-row-time{margin-left:auto;flex:0 0 auto;font-size:10.5px;color:#b2b2b8}
+.qq-row-sub{
+  font-size:11px;color:#9d9da4;margin-top:2px;
+  display:flex;align-items:center;gap:6px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.qq-badge{
+  flex:0 0 auto;min-width:15px;height:15px;line-height:15px;padding:0 4px;
+  border-radius:8px;background:#f4524d;color:#fff;font-size:9.5px;text-align:center;
+}
+
+/* 聊天区 */
+.qq-chat{flex:1;min-width:0;display:flex;flex-direction:column;background:#fff}
+.qq-chat-head{
+  flex:0 0 46px;display:flex;align-items:center;gap:10px;
+  padding:0 18px;border-bottom:1px solid #f2f2f4;
+}
+.qq-chat-title{font-size:14px;font-weight:700;color:#1f1f23}
+.qq-chat-title em{font-style:normal;font-weight:400;font-size:12px;color:#a0a0a6}
+.qq-chat-icons{margin-left:auto;display:flex;align-items:center;gap:15px;color:#a4aab3}
+.qq-chat-icons svg{cursor:default}
+
+.qq-chat-body{
+  flex:1;min-height:0;overflow-y:auto;
+  padding:14px 22px 14px;background:#fff;
+}
+
+.qq-time{text-align:center;font-size:10.5px;color:#b6b6bc;margin:8px 0 14px}
+.qq-system{
+  text-align:center;font-size:11px;color:#a9a9b0;
+  margin:2px 0 14px;
+}
+
+.qq-msg{display:flex;gap:9px;margin-bottom:14px;animation:msgIn .3s ease both}
+.qq-msg.is-me{flex-direction:row-reverse}
+.qq-msg-main{max-width:66%;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.qq-msg.is-me .qq-msg-main{align-items:flex-end}
+
+.qq-msg-meta{
+  display:flex;align-items:center;gap:5px;
+  margin-bottom:3px;font-size:10.5px;color:#a3a3aa;
+}
+.qq-lv{
+  padding:0 4px;border-radius:3px;line-height:13px;
+  background:linear-gradient(90deg,#ffb45f,#ff8c3f);
+  color:#fff;font-size:9.5px;font-weight:600;
+}
+
+.qq-bubble{
+  padding:8px 11px;border-radius:8px;
+  background:#fff;border:1px solid #efeff2;
+  font-size:13.5px;line-height:1.65;color:#242428;
+  word-break:break-word;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+.qq-msg.is-me .qq-bubble{
+  background:#cfe4fb;border-color:#c2dcf9;color:#16273e;
+}
+
+/* 聊天里的图片 / 表情包 */
+.qq-bubble.qq-img{
+  padding:4px;background:#fff;border:1px solid #efeff2;
+  line-height:0;overflow:hidden;
+}
+.qq-bubble.qq-img img{
+  display:block;width:auto;height:auto;
+  max-width:200px;max-height:260px;
+  border-radius:5px;
+}
+.qq-msg.is-me .qq-bubble.qq-img{background:#cfe4fb;border-color:#c2dcf9}
+
+/* 输入区 */
+.qq-composer{
+  flex:0 0 auto;
+  border-top:1px solid #f2f2f4;padding:8px 14px 14px;background:#fff;
+}
+.qq-tools{display:flex;align-items:center;gap:14px;color:#a4aab3;margin-bottom:7px}
+.qq-inputrow{display:flex;align-items:flex-end;gap:10px}
+.qq-input{
+  flex:1;min-width:0;height:54px;
+  border:1px solid #ececef;border-radius:6px;
+  padding:8px 10px;font-size:12.5px;color:#b9b9c0;
+}
+.qq-send{
+  flex:0 0 auto;
+  display:flex;align-items:center;gap:6px;
+  height:28px;padding:0 14px;margin-bottom:2px;border-radius:5px;
+  background:#1e88e5;color:#fff;font-size:12px;
+}
+.qq-send span{font-size:9px;opacity:.85;border-left:1px solid rgba(255,255,255,.35);padding-left:6px}
+.qq-send:hover{background:#1976d2}
+
+@media (max-width:900px){
+  .qq-rail{display:none}
+  .qq-side{flex:0 0 190px}
+  .qq-msg-main{max-width:78%}
+}
+@media (max-width:640px){
+  .qq-side{display:none}
+}
+
+/* ---------------- 无障碍 / 降级 ---------------- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+  }
+}
+
+/* ================= 零壹：Galgame 立绘 + 对话框 ================= */
+.zero-stage{
+  position:fixed;left:-22px;bottom:2px;z-index:60;
+  height:clamp(340px, calc(100vh - 460px), 440px);
+  width:auto;
+  pointer-events:none;
+  transition:opacity .5s ease, transform .5s ease;
+}
+.zero-stage img{
+  height:100%;width:auto;display:block;
+  filter:drop-shadow(0 12px 30px rgba(40,8,20,.28));
+  transition:opacity .18s ease;
+}
+.zero-stage.is-away{opacity:0;transform:translateY(14px)}
+
+.zero-dialog{
+  position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
+  width:min(1020px,calc(100vw - 40px));
+  min-height:126px;z-index:50;
+  padding:14px 22px 18px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(26,13,21,.95),rgba(13,6,11,.97));
+  border:1px solid rgba(214,64,88,.4);
+  box-shadow:0 26px 72px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  color:#f0e8ec;
+  backdrop-filter:blur(6px);
+  cursor:pointer;
+  transition:border-color .3s ease, box-shadow .3s ease;
+}
+.zero-dialog[hidden]{display:none}
+.zero-dialog.is-threat{
+  border-color:rgba(255,70,90,.75);
+  box-shadow:0 26px 80px rgba(120,10,30,.45), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.zd-head{display:flex;align-items:baseline;gap:10px;margin-bottom:7px}
+.zd-name{font-size:14px;font-weight:700;color:#ff8fa3;letter-spacing:.6px}
+.zd-sub{font-size:11px;color:#9a8d95}
+.zd-text{
+  font-size:14px;line-height:1.95;min-height:54px;
+  color:#f2eaee;white-space:pre-wrap;
+}
+.zd-choices{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.zd-choices button{
+  padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;
+  border:1px solid rgba(255,143,163,.45);
+  background:rgba(255,143,163,.1);color:#ffd7de;
+  transition:background .2s ease,border-color .2s ease;
+}
+.zd-choices button:hover{background:rgba(255,143,163,.22);border-color:rgba(255,143,163,.8)}
+.zd-choices button.is-primary{background:rgba(214,64,88,.36);border-color:rgba(214,64,88,.85);color:#fff}
+.zd-next{
+  position:absolute;right:18px;bottom:10px;font-size:11px;color:#ff8fa3;
+  animation:zdBlink 1.3s ease-in-out infinite;
+}
+.zd-next[hidden]{display:none}
+@keyframes zdBlink{0%,100%{opacity:.2;transform:translateY(0)}50%{opacity:1;transform:translateY(2px)}}
+
+@media (max-width:1240px){.zero-stage{display:none}}
+
+
+
+/* 坏结局：立绘换表情时的一瞬故障 */
+.zero-stand.is-shift{animation:standShift .5s steps(3,end) 2}
+@keyframes standShift{
+  0%{filter:brightness(1.9) contrast(1.35) saturate(1.3);transform:translateX(-3px)}
+  50%{filter:brightness(1.2) contrast(1.1);transform:translateX(2px)}
+  100%{filter:none;transform:none}
+}
+
+
+/* ================= 逃避结局的反转 CG ================= */
+.found-twist{
+  position:fixed;inset:0;z-index:600;
+  background:#000;overflow:hidden;
+  opacity:0;animation:foundIn .9s ease forwards;
+}
+@keyframes foundIn{to{opacity:1}}
+.found-cg{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 34%;
+  filter:brightness(.92) contrast(1.06) saturate(1.05);
+}
+.found-twist::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(0,0,0,0) 24%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.9) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 30%, rgba(0,0,0,.55));
+}
+.found-words{position:absolute;inset:0;z-index:2}
+.found-words span{
+  position:absolute;display:block;
+  color:#ff3a4d;
+  font-weight:800;letter-spacing:.08em;
+  text-shadow:0 0 10px rgba(255,0,40,.75), 0 0 30px rgba(255,0,40,.35);
+  opacity:0;white-space:nowrap;
+  animation:foundWord .6s ease forwards;
+  mix-blend-mode:screen;
+}
+@keyframes foundWord{
+  from{opacity:0;transform:scale(.85) translateY(6px)}
+  to{opacity:var(--o,.9);transform:scale(1) translateY(0)}
+}
+.found-final{
+  position:absolute;left:0;right:0;bottom:12%;
+  z-index:3;text-align:center;
+  font-size:clamp(38px, 6vw, 96px);
+  font-weight:900;letter-spacing:.22em;color:#fff;
+  text-shadow:0 0 18px rgba(255,0,30,.9), 0 0 60px rgba(255,0,30,.5);
+  opacity:0;transform:translateY(10px);
+  animation:foundFinal .9s ease 1.9s forwards;
+}
+@keyframes foundFinal{to{opacity:1;transform:none}}
+.found-note{
+  position:absolute;left:0;right:0;bottom:6.5%;
+  z-index:3;text-align:center;
+  font-size:clamp(12px,1.2vw,15px);color:rgba(255,235,238,.75);
+  letter-spacing:.2em;opacity:0;
+  animation:foundNote 1s ease 2.6s forwards;
+}
+@keyframes foundNote{to{opacity:1}}
+.found-restart{
+  position:absolute;right:20px;top:18px;z-index:4;
+  height:34px;padding:0 16px;border-radius:17px;
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(0,0,0,.35);color:#fff;font-size:12.5px;
+  opacity:0;animation:foundNote 1s ease 3s forwards;
+}
+@media (max-width:860px){
+  .found-final{font-size:40px;bottom:15%}
+  .found-words span{font-size:clamp(14px,5vw,26px) !important}
+  .found-note{bottom:9%}
+}
+
+
+/* ================= 坏结局：屏幕 CG ================= */
+.bad-cg{
+  position:fixed;inset:0;z-index:520;
+  display:flex;align-items:center;justify-content:center;
+  background:#000;opacity:0;transition:opacity .5s ease;
+}
+.bad-cg.show{opacity:1}
+.bad-cg img{
+  width:100%;height:100%;
+  object-fit:contain;display:block;
+}
+.bad-cg.is-desktop img{object-fit:cover}
+.bad-cg::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:34%;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78));
+  pointer-events:none;
+}
+.bad-cg-cap{
+  position:absolute;left:5%;right:5%;bottom:7%;z-index:2;
+  text-align:center;
+  font-size:clamp(14px,1.5vw,19px);
+  color:#f4ecef;letter-spacing:.09em;line-height:1.9;
+  text-shadow:0 2px 14px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9);
+}
+.bad-cg-cap::after{content:"";display:block;width:44px;height:1px;margin:12px auto 0;background:rgba(255,255,255,.35)}
+@media (max-width:860px){
+  .bad-cg img{object-fit:cover}
+  .bad-cg-cap{bottom:9%;font-size:14px}
+}
+
+
+/* ================= 零壹威胁时：对话框崩坏 ================= */
+.zero-dialog.is-broken{
+  border-color: rgba(255,45,65,.9);
+  box-shadow: 0 0 0 1px rgba(255,45,65,.45), 0 26px 80px rgba(110,0,18,.6);
+  animation: dialogBroken 2.4s infinite steps(1);
+}
+.zero-dialog.is-broken .zd-text{
+  color: #ff5d6c;
+  text-shadow: 0 0 10px rgba(255,0,30,.55);
+}
+.zero-dialog.is-broken .zd-name{ color: #ff3247; }
+@keyframes dialogBroken{
+  0%, 88%, 100% { filter: none; }
+  89% { filter: brightness(1.5) saturate(1.4); }
+  91% { filter: contrast(1.25) brightness(.9); }
+  93% { filter: none; }
+}
+
+.warning-layer{ position:fixed; inset:0; z-index:46; pointer-events:none; overflow:hidden; }
+.warning-layer span{
+  position:absolute;
+  color:#e0243a;
+  font-weight:900; letter-spacing:.12em; white-space:nowrap;
+  text-shadow:0 0 12px rgba(255,0,30,.5);
+  opacity:0;
+  animation: warnIn .45s ease forwards, warnPulse 2.2s ease-in-out infinite;
+}
+@keyframes warnIn{ to{ opacity: var(--o, .8); } }
+@keyframes warnPulse{ 0%,100%{ filter:none } 50%{ filter:brightness(1.35) } }
+@media (max-width:860px){
+  .warning-layer span{ font-size: clamp(18px, 6vw, 30px) !important; }
+}
